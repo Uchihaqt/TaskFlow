@@ -172,7 +172,7 @@
         /* ============ GLASS CARDS ============ */
         .main-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(3, 1fr);
             gap: 1.5rem;
         }
 
@@ -191,6 +191,7 @@
 
         .card:nth-child(1) { animation-delay: 0.15s; }
         .card:nth-child(2) { animation-delay: 0.3s; }
+        .card:nth-child(3) { animation-delay: 0.45s; }
 
         @keyframes cardIn {
             from { opacity: 0; transform: translateY(40px) scale(0.95); }
@@ -456,6 +457,107 @@
         .task-item:hover .btn-del { opacity: 1; }
         .btn-del:hover { background: rgba(255, 80, 100, 0.1); color: #ff5064; }
 
+        /* Task content wrapper */
+        .task-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-note-preview {
+            font-size: 0.7rem;
+            color: rgba(140, 170, 220, 0.45);
+            margin-top: 0.25rem;
+            line-height: 1.3;
+            word-break: break-word;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.3rem;
+        }
+
+        .task-note-preview .note-icon {
+            flex-shrink: 0;
+            opacity: 0.6;
+        }
+
+        .btn-note {
+            background: none;
+            border: none;
+            color: rgba(150, 180, 220, 0.3);
+            font-size: 0.7rem;
+            cursor: pointer;
+            padding: 0.25rem 0.4rem;
+            border-radius: 6px;
+            font-family: inherit;
+            transition: all 0.3s;
+            white-space: nowrap;
+            opacity: 0;
+        }
+
+        .task-item:hover .btn-note { opacity: 1; }
+        .btn-note:hover { background: rgba(0, 212, 255, 0.08); color: var(--neon-blue); }
+        .btn-note.has-note { opacity: 0.6; color: var(--neon-blue); }
+
+        .note-editor {
+            margin-top: 0.5rem;
+            margin-left: 2.5rem;
+            margin-bottom: 0.25rem;
+            animation: taskSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .note-textarea {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid rgba(0, 212, 255, 0.15);
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-family: inherit;
+            background: rgba(0, 212, 255, 0.03);
+            color: var(--text-primary);
+            outline: none;
+            resize: vertical;
+            min-height: 50px;
+            max-height: 120px;
+            transition: border-color 0.3s;
+            line-height: 1.4;
+        }
+
+        .note-textarea::placeholder { color: rgba(150, 170, 200, 0.3); }
+        .note-textarea:focus {
+            border-color: rgba(0, 212, 255, 0.4);
+            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.06);
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: 0.35rem;
+            justify-content: flex-end;
+        }
+
+        .note-actions button {
+            padding: 0.25rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-note-save {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(180, 74, 255, 0.2));
+            color: var(--neon-blue);
+            border: 1px solid rgba(0, 212, 255, 0.2) !important;
+        }
+        .btn-note-save:hover { background: linear-gradient(135deg, rgba(0, 212, 255, 0.3), rgba(180, 74, 255, 0.3)); }
+
+        .btn-note-cancel {
+            background: rgba(255,255,255,0.03);
+            color: var(--text-secondary);
+        }
+        .btn-note-cancel:hover { background: rgba(255,255,255,0.06); }
+
         .empty-state {
             text-align: center;
             padding: 2.5rem 1rem;
@@ -676,6 +778,10 @@
         }
 
         /* ============ RESPONSIVE ============ */
+        @media (max-width: 1100px) {
+            .main-grid { grid-template-columns: 1fr 1fr; }
+        }
+
         @media (max-width: 768px) {
             .app { padding: 1rem; }
             .logo { font-size: 2.5rem; }
@@ -683,7 +789,7 @@
             .input-row { flex-direction: column; }
             .btn-add { width: 100%; }
             .meta-bar { flex-direction: column; align-items: center; }
-            .btn-del { opacity: 1; }
+            .btn-del, .btn-note { opacity: 1; }
             .kbd-row { display: none; }
         }
 
@@ -744,6 +850,24 @@
             <ul class="task-list" id="dailyList"></ul>
             <button class="btn-clear" onclick="clearCompleted('daily')">清除已完成</button>
         </div>
+
+        <!-- Others tasks -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span class="card-icon">📌</span>
+                    <span>Others</span>
+                </div>
+                <span class="badge" id="othersCount">0</span>
+            </div>
+            <div class="input-row">
+                <input class="task-input" id="othersInput" placeholder="输入其他任务..."
+                       onkeypress="if(event.key==='Enter') addTask('others')">
+                <button class="btn-add" onclick="addTask('others')">添加</button>
+            </div>
+            <ul class="task-list" id="othersList"></ul>
+            <button class="btn-clear" onclick="clearCompleted('others')">清除已完成</button>
+        </div>
     </div>
 
     <!-- Stats -->
@@ -784,6 +908,7 @@
         <div class="kbd-row">
             <div class="kbd-item"><kbd>Ctrl</kbd>+<kbd>1</kbd> 当前任务</div>
             <div class="kbd-item"><kbd>Ctrl</kbd>+<kbd>2</kbd> 每日任务</div>
+            <div class="kbd-item"><kbd>Ctrl</kbd>+<kbd>3</kbd> Others</div>
             <div class="kbd-item"><kbd>Ctrl</kbd>+<kbd>S</kbd> 导出备份</div>
         </div>
     </footer>
@@ -899,7 +1024,8 @@ function confetti() {
 }
 
 // ============ APP LOGIC ============
-let tasks = { current: [], daily: [] };
+let tasks = { current: [], daily: [], others: [] };
+let editingNoteId = null; // track which task note is being edited
 
 const quotes = [
     "行动是治愈恐惧的良药。",
@@ -920,6 +1046,7 @@ function init() {
     updateDateTime();
     renderTasks('current');
     renderTasks('daily');
+    renderTasks('others');
     updateStats();
     getWeather();
     showQuote();
@@ -1005,37 +1132,88 @@ function getWeatherDesc(code) {
 }
 
 // ============ TASKS ============
+const listIds = { current:'currentList', daily:'dailyList', others:'othersList' };
+const countIds = { current:'currentCount', daily:'dailyCount', others:'othersCount' };
+const inputIds = { current:'currentInput', daily:'dailyInput', others:'othersInput' };
+const emptyIcons = { current:'🎯', daily:'📅', others:'📌' };
+
 function addTask(type) {
-    const input = document.getElementById(type==='current'?'currentInput':'dailyInput');
+    const input = document.getElementById(inputIds[type]);
     const text = input.value.trim();
     if (!text) { input.focus(); return; }
-    tasks[type].push({ id: Date.now(), text, completed: false, createdAt: new Date().toISOString() });
+    tasks[type].push({ id: Date.now(), text, completed: false, note: '', createdAt: new Date().toISOString() });
     input.value = '';
     saveTasks(); renderTasks(type); updateStats();
 }
 
 function renderTasks(type) {
-    const list = document.getElementById(type==='current'?'currentList':'dailyList');
+    const list = document.getElementById(listIds[type]);
     const arr = tasks[type];
     const active = arr.filter(t=>!t.completed).length;
-    document.getElementById(type==='current'?'currentCount':'dailyCount').textContent = active;
+    document.getElementById(countIds[type]).textContent = active;
     list.innerHTML = '';
     if (!arr.length) {
-        list.innerHTML = `<div class="empty-state"><div class="emoji">${type==='current'?'🎯':'📅'}</div><p>还没有任务</p></div>`;
+        list.innerHTML = `<div class="empty-state"><div class="emoji">${emptyIcons[type]}</div><p>还没有任务</p></div>`;
         return;
     }
     arr.forEach(task => {
         const li = document.createElement('li');
         li.className = `task-item${task.completed?' completed':''}`;
         const time = new Date(task.createdAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+        const notePreview = task.note ? `<div class="task-note-preview"><span class="note-icon">📝</span><span>${escapeHtml(task.note)}</span></div>` : '';
+        const hasNoteClass = task.note ? ' has-note' : '';
+
         li.innerHTML = `
             <div class="checkbox${task.completed?' checked':''}" onclick="toggleTask('${type}',${task.id})"></div>
-            <span class="task-text">${escapeHtml(task.text)}</span>
+            <div class="task-content">
+                <span class="task-text">${escapeHtml(task.text)}</span>
+                ${notePreview}
+            </div>
             <span class="task-time">${time}</span>
+            <button class="btn-note${hasNoteClass}" onclick="openNoteEditor('${type}',${task.id})" title="备注">📝</button>
             <button class="btn-del" onclick="deleteTask('${type}',${task.id})">删除</button>
         `;
         list.appendChild(li);
+
+        // If this task's note editor is open, render it
+        if (editingNoteId === task.id) {
+            const editorDiv = document.createElement('div');
+            editorDiv.className = 'note-editor';
+            editorDiv.innerHTML = `
+                <textarea class="note-textarea" id="noteInput-${task.id}" placeholder="添加备注...">${escapeHtml(task.note || '')}</textarea>
+                <div class="note-actions">
+                    <button class="btn-note-cancel" onclick="closeNoteEditor('${type}')">取消</button>
+                    <button class="btn-note-save" onclick="saveNote('${type}',${task.id})">保存</button>
+                </div>
+            `;
+            list.appendChild(editorDiv);
+            // Auto focus
+            setTimeout(() => {
+                const ta = document.getElementById('noteInput-' + task.id);
+                if (ta) { ta.focus(); ta.selectionStart = ta.value.length; }
+            }, 50);
+        }
     });
+}
+
+function openNoteEditor(type, id) {
+    if (editingNoteId === id) { editingNoteId = null; } // toggle off
+    else { editingNoteId = id; }
+    renderTasks(type);
+}
+
+function closeNoteEditor(type) {
+    editingNoteId = null;
+    renderTasks(type);
+}
+
+function saveNote(type, id) {
+    const ta = document.getElementById('noteInput-' + id);
+    if (!ta) return;
+    const task = tasks[type].find(t => t.id === id);
+    if (task) { task.note = ta.value.trim(); }
+    editingNoteId = null;
+    saveTasks(); renderTasks(type);
 }
 
 function toggleTask(type, id) {
@@ -1043,13 +1221,13 @@ function toggleTask(type, id) {
     if (!t) return;
     t.completed = !t.completed;
     saveTasks(); renderTasks(type); updateStats();
-    // Confetti when all tasks completed
-    const all = [...tasks.current, ...tasks.daily];
+    const all = [...tasks.current, ...tasks.daily, ...tasks.others];
     if (all.length > 0 && all.every(x=>x.completed)) confetti();
 }
 
 function deleteTask(type, id) {
     if (!confirm('确定删除？')) return;
+    if (editingNoteId === id) editingNoteId = null;
     tasks[type] = tasks[type].filter(t=>t.id!==id);
     saveTasks(); renderTasks(type); updateStats();
 }
@@ -1063,7 +1241,7 @@ function clearCompleted(type) {
 }
 
 function updateStats() {
-    const all = [...tasks.current, ...tasks.daily];
+    const all = [...tasks.current, ...tasks.daily, ...tasks.others];
     const total = all.length, done = all.filter(t=>t.completed).length;
     const rate = total ? Math.round(done/total*100) : 0;
     document.getElementById('totalTasks').textContent = total;
@@ -1074,7 +1252,19 @@ function updateStats() {
 }
 
 function saveTasks() { localStorage.setItem('myTasks', JSON.stringify(tasks)); }
-function loadTasks() { const s=localStorage.getItem('myTasks'); if(s) tasks=JSON.parse(s); }
+function loadTasks() {
+    const s = localStorage.getItem('myTasks');
+    if (s) {
+        const parsed = JSON.parse(s);
+        tasks.current = parsed.current || [];
+        tasks.daily = parsed.daily || [];
+        tasks.others = parsed.others || [];
+        // Migrate: ensure all tasks have a note field
+        [tasks.current, tasks.daily, tasks.others].forEach(arr => {
+            arr.forEach(t => { if (t.note === undefined) t.note = ''; });
+        });
+    }
+}
 
 function escapeHtml(t) { const d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
 
@@ -1088,6 +1278,7 @@ function exportTasks() {
 document.addEventListener('keydown', e => {
     if(e.ctrlKey&&e.key==='1'){e.preventDefault();document.getElementById('currentInput').focus();}
     if(e.ctrlKey&&e.key==='2'){e.preventDefault();document.getElementById('dailyInput').focus();}
+    if(e.ctrlKey&&e.key==='3'){e.preventDefault();document.getElementById('othersInput').focus();}
     if(e.ctrlKey&&e.key==='s'){e.preventDefault();exportTasks();}
 });
 
